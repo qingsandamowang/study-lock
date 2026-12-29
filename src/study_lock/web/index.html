@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="session" content="__TOKEN__" />
+    <title>Study Lock · 学习工作台</title>
+    <link rel="icon" href="/ridge.svg" />
+    <link rel="stylesheet" href="/studio.css" />
+    <script defer src="/studio.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="#today"
+          ><svg viewBox="0 0 40 40" width="37" height="37">
+            <rect width="40" height="40" rx="12" fill="#164c45" />
+            <path d="M6 29 17 10l5 9 4-6 9 16H6Z" fill="#a4e5c7" />
+            <path d="M6 29 17 10l4 7-5 5-2-1-5 8" fill="#fff" />
+            <circle cx="28" cy="9" r="3" fill="#ffce87" /></svg
+          >Study Lock</a
+        >
+        <nav><a href="#today">今日计划</a><a href="#review">学习周报</a></nav>
+        <div class="tools">
+          <button id="import" data-icon="import">导入计划</button
+          ><button id="export" data-icon="download">导出</button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="line heading">
+        <h1 id="heading">今日计划</h1>
+        <span id="date"></span>
+      </div>
+      <div id="today">
+        <section class="hero">
+          <div class="tag"><i></i><span id="phase">准备专注</span></div>
+          <h2 id="active">今天想完成什么？</h2>
+          <div id="clock" role="timer">25:00</div>
+          <div class="actions">
+            <button id="go" class="solid" data-icon="play">开始专注</button
+            ><button id="stop" class="quiet" data-icon="stop" hidden>结束</button
+            ><span id="extra"></span>
+          </div>
+          <div class="heroProgress"><i id="elapsed"></i></div>
+        </section>
+        <div class="columns">
+          <div>
+            <section class="panel">
+              <div class="line">
+                <h2>任务清单 <small id="count"></small></h2>
+                <button class="primary" id="add" data-icon="plus">添加任务</button>
+              </div>
+              <div id="tasks"></div>
+              <div id="empty" hidden>
+                <div class="emptyMark" data-icon="leaf"></div>
+                <strong id="emptyTitle">从一件小事开始</strong>
+                <p>添加一项任务，或导入已有的 Markdown 计划。</p>
+                <button id="example" class="outline">载入视觉项目示例</button>
+              </div>
+              <button id="carry" hidden></button>
+            </section>
+            <section class="panel" id="history" hidden>
+              <h2>今日专注记录</h2>
+              <div id="sessions"></div>
+            </section>
+          </div>
+          <aside>
+            <section class="panel">
+              <div class="line">
+                <h2>近七天专注</h2>
+                <a href="#review" class="subtle">查看周报 ↗</a>
+              </div>
+              <div id="sum"></div>
+              <div id="chart" class="chart"></div>
+            </section>
+            <section class="panel">
+              <div class="line">
+                <h2>今日复盘</h2>
+                <small id="saved"></small>
+              </div>
+              <textarea
+                id="note"
+                maxlength="5000"
+                rows="3"
+                placeholder="记下今天的发现和明天的第一步…"
+                aria-label="今日复盘"
+              ></textarea>
+              <div class="line">
+                <small id="letters"></small><button id="save" class="outline">保存复盘</button>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </div>
+      <div id="review" hidden>
+        <section class="panel">
+          <div class="line">
+            <h2 id="range"></h2>
+            <button id="csv" data-icon="download" class="outline">下载 CSV</button>
+          </div>
+          <div class="metrics" id="metrics"></div>
+          <div class="chart large" id="bigchart"></div>
+        </section>
+        <section class="panel">
+          <div class="line">
+            <h2>每日明细</h2>
+            <button id="journal" data-icon="download" class="outline">导出复盘 TXT</button>
+          </div>
+          <div id="days"></div>
+          <p class="muted">
+            按自然日拆分跨日计时。任务完成以手动勾选为准，专注时长包含正在计时的部分。轮次结束后才会显示明细。
+          </p>
+        </section>
+      </div>
+      <footer>
+        <span data-icon="lock">仅保存在本机</span><span>学习工作台不启用应用或网站限制</span>
+      </footer>
+    </main>
+    <dialog id="modal">
+      <form id="form">
+        <div class="line">
+          <h2 id="dialogTitle"></h2>
+          <button type="button" id="close" data-icon="close" aria-label="关闭"></button>
+        </div>
+        <div id="fields">
+          <label
+            >任务名称<input maxlength="100" id="title" placeholder="例如，复查磁瓦缺陷标注"
+          /></label>
+          <label
+            >专注时长（分钟）<input type="number" id="minutes" min="1" max="180" value="25"
+          /></label>
+          <div class="actions" id="presets">
+            <button type="button">15</button><button type="button">25</button
+            ><button type="button">45</button><button type="button">60</button>
+          </div>
+        </div>
+        <div id="importer" hidden>
+          <p>将清单加入今天，原文件保持不变。支持 Study Lock 计划或 Markdown 复选框列表。</p>
+          <input type="file" id="file" accept=".md,.txt" aria-label="选择本地计划文件" />
+          <textarea
+            id="markdown"
+            rows="8"
+            aria-label="粘贴清单"
+            placeholder="- [ ] 阅读论文（25 分钟）"
+          ></textarea>
+        </div>
+        <p id="confirm"></p>
+        <div id="formError" role="alert"></div>
+        <div class="actions end">
+          <button type="button" id="cancel" class="outline">取消</button
+          ><button type="submit" class="primary" id="submit">保存</button>
+        </div>
+      </form>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

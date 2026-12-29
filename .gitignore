@@ -20,3 +20,6 @@ runtime/
 results/**/*.png
 results/**/*.jpg
 reports/
+*.sqlite3*
+build/
+dist/

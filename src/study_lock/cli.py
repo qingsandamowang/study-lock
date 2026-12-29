@@ -115,6 +115,10 @@ def simulate_plan(
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="study-lock")
     subparsers = parser.add_subparsers(dest="command", required=True)
+    studio = subparsers.add_parser("studio", help="open the offline planner on localhost")
+    studio.add_argument("--workspace", type=Path, default=Path.home() / ".study-lock")
+    studio.add_argument("--port", type=int, default=0)
+    studio.add_argument("--no-browser", action="store_true")
     doctor = subparsers.add_parser("doctor", help="validate configuration without starting restrictions or writing files")
     doctor.add_argument("--workspace", type=Path, required=True)
     doctor.add_argument("--plan", type=Path, required=True)
@@ -146,6 +150,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.command == "studio":
+        from .studio import serve
+        serve(args.workspace, args.port, not args.no_browser)
+        return 0
     if args.command == "doctor":
         from .doctor import check_config
         report = check_config(args.workspace, args.plan, today=args.date, check_browser=args.check_browser, browser=args.browser, mode=args.mode)
